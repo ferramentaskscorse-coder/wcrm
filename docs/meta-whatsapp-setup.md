@@ -47,6 +47,13 @@ Serve de roteiro para repetir o processo depois.
 - Ideia para avaliar depois: aproveitar o "agente do WhatsApp" que já existe para economizar alguma configuração.
 - A seção "Verifique webhooks de teste" só mostra um payload de exemplo; não tem relação com a entrega.
 
+### Tech Provider: modelo escolhido
+
+- Em "Integre-se como Provedor de Tecnologia" foi escolhido **Independent Tech Provider** (sem Solution
+  Partner): cada cliente paga a Meta direto, pelo cartão na conta WhatsApp dela, sem intermediário nem
+  taxa extra. Dá para trabalhar com um parceiro no futuro, se precisar.
+- A análise do app (App Review) é obrigatória nas duas opções.
+
 ### Atenção na Etapa 2 (Configuração da produção)
 
 - **Não cadastrar ali o número de WhatsApp Business que é usado no celular.** O número adicionado pela
