@@ -34,6 +34,16 @@ Serve de roteiro para repetir o processo depois.
    **refazer a criação do app** desde o início.
 4. Na segunda tentativa, o app foi criado e abriu o **painel do app Trilha**, com o tour inicial.
 
+### Observações do teste de envio (Etapa 1)
+
+- Número brasileiro cadastrado como destinatário **com o 9** depois do DDD: código de verificação chegou e o
+  envio ficou como "Concluído" (aceito pela Meta), mas a mensagem **não foi entregue** (nem no WhatsApp
+  Business nem no pessoal).
+- **Sem o 9**: o código de verificação nem chegou → o formato certo para cadastrar é **com o 9**.
+- O motivo de uma falha de entrega só aparece no **webhook** (evento `statuses` com código de erro). Sem
+  webhook configurado, a tela de teste não mostra erro nenhum.
+- A seção "Verifique webhooks de teste" só mostra um payload de exemplo; não tem relação com a entrega.
+
 ### Dicas para a próxima vez
 
 - Antes de começar, confira que o perfil do Facebook é **administrador (acesso total)** do portfólio,
