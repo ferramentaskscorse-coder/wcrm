@@ -43,8 +43,9 @@ Serve de roteiro para repetir o processo depois.
 
 ### Próximos passos (pendentes)
 
-- [ ] No painel do app: **WhatsApp > Configuração da API / Início rápido**. Conferir o número de teste e
-      o token temporário.
+- [ ] No painel do app, o WhatsApp **não aparece direto no menu**. O caminho é **Casos de uso →
+      "Conectar-se com clientes pelo WhatsApp" → Personalizar**, e lá dentro ficam "Início rápido" e
+      "Configuração da API". Conferir o número de teste e o token temporário.
 - [ ] **Verificação da empresa**: business.facebook.com > Configurações > Central de segurança (ou
       Informações da empresa) > Verificar. Pede CNPJ, razão social, endereço e site (apptrilha.com.br).
 - [ ] Criar um **usuário do sistema** (Configurações > Usuários > Usuários do sistema) para ter um token
