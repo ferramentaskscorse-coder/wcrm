@@ -44,8 +44,12 @@ Serve de roteiro para repetir o processo depois.
 ### Próximos passos (pendentes)
 
 - [ ] No painel do app, o WhatsApp **não aparece direto no menu**. O caminho é **Casos de uso →
-      "Conectar-se com clientes pelo WhatsApp" → Personalizar**, e lá dentro ficam "Início rápido" e
-      "Configuração da API". Conferir o número de teste e o token temporário.
+      "Conectar-se com clientes pelo WhatsApp" → Personalizar**, e lá dentro o menu é:
+      - Configuração básica → **Etapa 1. Experimente** (número de teste + token temporário + mensagem de teste),
+        **Etapa 2. Configuração da produção**, **Etapa 3. Verificação da empresa**, Próximas etapas.
+      - Torne-se um parceiro → **Torne-se um Provedor de Tecnologia** (Tech Provider).
+      - A lista "Permissões e recursos" (business_management, email…) **não mexer** no início: as
+        permissões necessárias são pedidas depois, na fase de Tech Provider / App Review.
 - [ ] **Verificação da empresa**: business.facebook.com > Configurações > Central de segurança (ou
       Informações da empresa) > Verificar. Pede CNPJ, razão social, endereço e site (apptrilha.com.br).
 - [ ] Criar um **usuário do sistema** (Configurações > Usuários > Usuários do sistema) para ter um token
