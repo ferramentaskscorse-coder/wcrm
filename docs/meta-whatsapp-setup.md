@@ -42,7 +42,17 @@ Serve de roteiro para repetir o processo depois.
 - **Sem o 9**: o código de verificação nem chegou → o formato certo para cadastrar é **com o 9**.
 - O motivo de uma falha de entrega só aparece no **webhook** (evento `statuses` com código de erro). Sem
   webhook configurado, a tela de teste não mostra erro nenhum.
+- Trocar para o template **hello_world** também não resolveu. **Pendência em aberto**: retomar quando o
+  webhook estiver no ar para ver o código do erro de entrega.
+- Ideia para avaliar depois: aproveitar o "agente do WhatsApp" que já existe para economizar alguma configuração.
 - A seção "Verifique webhooks de teste" só mostra um payload de exemplo; não tem relação com a entrega.
+
+### Atenção na Etapa 2 (Configuração da produção)
+
+- **Não cadastrar ali o número de WhatsApp Business que é usado no celular.** O número adicionado pela
+  Etapa 2 passa a funcionar só pela API e sai do app.
+- Os números das clientes (e o da própria Scorse, se for usar o Trilha) entram pelo botão
+  **"Conectar com Facebook"** (Embedded Signup) com **coexistência**, depois do Tech Provider.
 
 ### Dicas para a próxima vez
 
