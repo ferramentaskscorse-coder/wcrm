@@ -70,7 +70,7 @@ Serve de roteiro para repetir o processo depois.
       - Torne-se um parceiro → **Torne-se um Provedor de Tecnologia** (Tech Provider).
       - A lista "Permissões e recursos" (business_management, email…) **não mexer** no início: as
         permissões necessárias são pedidas depois, na fase de Tech Provider / App Review.
-- [ ] **Verificação da empresa**: business.facebook.com > Configurações > Central de segurança (ou
+- [~] **Verificação da empresa** (enviada em 17/12/2026, status "Em análise"): business.facebook.com > Configurações > Central de segurança (ou
       Informações da empresa) > Verificar. Pede CNPJ, razão social, endereço e site (apptrilha.com.br).
 - [ ] Criar um **usuário do sistema** (Configurações > Usuários > Usuários do sistema) para ter um token
       permanente do lado do servidor.
