@@ -202,6 +202,21 @@
     font-size: 12px;
     color: var(--muted);
   }
+  /* Celular: Nome e Telefone ficam congelados à esquerda; o resto rola para o lado. */
+  @media (max-width: 760px) {
+    .report-table th, .report-table td { padding: 10px 12px; white-space: nowrap; }
+    .report-table .col-name, .report-table .col-phone {
+      position: sticky;
+      background: var(--bg);
+      z-index: 1;
+    }
+    .report-table th.col-name, .report-table th.col-phone { background: var(--surface); z-index: 3; }
+    .report-row:hover .col-name, .report-row:hover .col-phone { background: var(--surface); }
+    .report-table .col-name { left: 0; width: 130px; min-width: 130px; max-width: 130px; }
+    .report-table .col-phone { left: 130px; box-shadow: 6px 0 6px -6px rgba(0, 0, 0, 0.25); }
+    .report-table .col-name .avatar { display: none; }
+    .report-table .col-name .report-name-cell { display: block; overflow: hidden; text-overflow: ellipsis; }
+  }
   .status-pill-small {
     display: inline-flex;
     align-items: center;
@@ -2224,8 +2239,8 @@ function ReportTable({ contacts, onSelect, fb, clientId }) {
       <table className="report-table">
         <thead>
           <tr>
-            <th>Nome</th>
-            <th>Telefone</th>
+            <th className="col-name">Nome</th>
+            <th className="col-phone">Telefone</th>
             <th>Data de contato</th>
             <th>Etapa</th>
             <th>Status do lead</th>
@@ -2238,7 +2253,7 @@ function ReportTable({ contacts, onSelect, fb, clientId }) {
           {contacts.map((c) => {
             return (
               <tr key={c.id} className="report-row" onClick={() => onSelect(c.id)}>
-                <td>
+                <td className="col-name">
                   <div className="report-name-cell">
                     <div className="avatar" style={{ width: 30, height: 30, fontSize: 12 }}>
                       {initials(c.name)}
@@ -2246,7 +2261,7 @@ function ReportTable({ contacts, onSelect, fb, clientId }) {
                     {c.name || "—"}
                   </div>
                 </td>
-                <td className="report-phone-cell">{c.phone}</td>
+                <td className="report-phone-cell col-phone">{c.phone}</td>
                 <td className="report-date-cell">{formatDateShort(toDate(c.createdAt) || toDate(c.lastMessageAt))}</td>
                 <td>
                   <StatusSelect contact={c} fb={fb} clientId={clientId} compact />
