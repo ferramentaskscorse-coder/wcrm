@@ -153,9 +153,10 @@
     flex: 1;
     overflow-y: auto;
     padding: 0;
+    min-width: 0;
   }
 
-  .report-table-wrap { overflow-x: auto; }
+  .report-table-wrap { overflow-x: auto; max-width: 100%; }
   .report-table {
     width: 100%;
     border-collapse: collapse;
@@ -336,6 +337,7 @@
     flex-direction: column;
     height: 100vh;
     background: var(--bg);
+    min-width: 0; /* sem isso, uma tabela larga estica o painel e a página inteira rola para o lado */
   }
   .conv-header {
     background: var(--surface);
