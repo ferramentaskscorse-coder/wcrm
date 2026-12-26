@@ -960,6 +960,147 @@
 <body>
 <div id="root"></div>
 
+<script>
+// ---- Modo demonstração (apptrilha.com.br/?demo=1) ----
+// Troca o Firebase por dados fictícios guardados só na memória da aba: nada é lido nem gravado
+// no banco real. Usado para filmar e para mostrar o Trilha sem expor clientes de verdade.
+(function () {
+  if (!new URLSearchParams(location.search).has("demo")) return;
+  window.__wcrmDemo = true;
+
+  const DIA = 86400000, agora = Date.now();
+  function Ts(ms) { this.ms = ms; this.seconds = Math.floor(ms / 1000); }
+  Ts.prototype.toDate = function () { return new Date(this.ms); };
+  Ts.prototype.toMillis = function () { return this.ms; };
+  const ts = (ms) => new Ts(ms);
+  const fixo = (v) => (v && v.__agora ? ts(Date.now()) : v instanceof Date ? ts(v.getTime()) : v);
+  const limpar = (o) => { const r = {}; for (const k in o) r[k] = fixo(o[k]); return r; };
+
+  const docs = new Map(); // caminho → dados
+  const ouvintes = new Set();
+  let n = 0;
+  const novoId = () => "demo" + (++n) + Math.random().toString(36).slice(2, 7);
+  const avisar = () => setTimeout(() => ouvintes.forEach((f) => f()));
+
+  // ---- dados fictícios ----
+  const CLIENTE = "demo-cliente";
+  docs.set("clients/" + CLIENTE, { email: "demo@exemplo.com", offers: ["Consultoria", "Mentoria", "Implantação de CRM"], autoAnalyze: false });
+  const pessoas = [
+    ["Mariana Lopes", "quente", "proposta", "Consultoria", "call", "Quer começar em janeiro."],
+    ["Rafael Prado", "quente", "em_conversa", "Implantação de CRM", "", ""],
+    ["Juliana Teixeira", "morno", "em_conversa", "Mentoria", "mensagem", ""],
+    ["Clínica Aurora", "quente", "convertido", "Consultoria", "call", "Contrato assinado."],
+    ["Bruno Almeida", "frio", "novo", "", "", ""],
+    ["Patrícia Nogueira", "morno", "proposta", "Mentoria", "audio", "Pediu desconto à vista."],
+    ["Studio Bambu", "quente", "convertido", "Implantação de CRM", "call", ""],
+    ["Fernanda Reis", "nao_abordado", "novo", "", "", ""],
+    ["Lucas Martins", "frio", "perdido", "Consultoria", "mensagem", "Achou caro agora."],
+    ["Camila Duarte", "morno", "em_conversa", "Consultoria", "", ""],
+    ["Padaria Trigo Bom", "quente", "proposta", "Implantação de CRM", "call", ""],
+    ["Thiago Ribeiro", "nao_abordado", "novo", "", "", ""],
+    ["Aline Barbosa", "morno", "convertido", "Mentoria", "mensagem", ""],
+    ["Gustavo Freitas", "frio", "perdido", "Mentoria", "", "Sem resposta há 3 semanas."],
+    ["Escola Pequenos Passos", "quente", "em_conversa", "Consultoria", "", ""],
+    ["Renata Moraes", "morno", "novo", "", "", ""],
+    ["Ótica Visão Clara", "quente", "convertido", "Consultoria", "call", ""],
+    ["Diego Cardoso", "frio", "em_conversa", "Mentoria", "", ""],
+    ["Larissa Pinto", "nao_abordado", "novo", "", "", ""],
+    ["Café Grão Nobre", "quente", "convertido", "Mentoria", "call", ""],
+    ["Vanessa Castro", "morno", "proposta", "Consultoria", "mensagem", ""],
+    ["Eduardo Souza", "frio", "perdido", "Implantação de CRM", "", ""],
+  ];
+  const conversas = {
+    novo: [[0, "Oi! Vi seu post sobre organização do financeiro. Como funciona a consultoria?"]],
+    em_conversa: [[0, "Oi, tudo bem? Queria entender melhor como você trabalha."], [1, "Oi! Tudo ótimo 😊 Me conta um pouco do seu negócio?"], [0, "Tenho uma loja e me perco nos números e nos clientes do WhatsApp."], [1, "Entendi! Isso é bem comum. Posso te mostrar como organizo isso em uma chamada rápida?"]],
+    proposta: [[0, "Gostei muito da conversa de ontem!"], [1, "Que bom! Te mandei a proposta por aqui, dá uma olhada com calma."], [0, "Vi sim. Dá para parcelar?"], [1, "Dá sim, em até 3x sem juros."]],
+    convertido: [[1, "Proposta aprovada? 🎉"], [0, "Aprovada! Podemos começar na segunda?"], [1, "Combinado! Te mando o contrato hoje."], [0, "Perfeito, obrigada!"]],
+    perdido: [[1, "Oi! Conseguiu ver a proposta?"], [0, "Vi sim, mas agora não vou conseguir investir. Mais para frente te procuro."]],
+  };
+  pessoas.forEach(([nome, temp, etapa, oferta, conducao, nota], i) => {
+    const id = "55119" + String(81234567 + ((i * 7919301) % 18765432));
+    const criado = agora - (i * 2.7 + 1) * DIA;
+    const msgs = conversas[etapa];
+    const ultima = agora - (i * 0.9 + 0.05) * DIA;
+    const legado = { convertido: "convertido", perdido: "perdido", novo: "novo" }[etapa] || "em_conversa";
+    docs.set(`clients/${CLIENTE}/contacts/${id}`, {
+      phone: id, name: nome, source: i % 5 === 2 ? "instagram" : "whatsapp", stage: etapa, status: legado,
+      leadTemperature: temp, handling: conducao || null, offer: oferta || null, notes: nota,
+      lastMessage: msgs[msgs.length - 1][1], lastMessageFromMe: !!msgs[msgs.length - 1][0],
+      lastMessageAt: ts(ultima), createdAt: ts(criado), updatedAt: ts(ultima),
+    });
+    msgs.forEach(([meu, texto], k) => {
+      const mid = novoId();
+      docs.set(`clients/${CLIENTE}/contacts/${id}/messages/${mid}`, {
+        messageType: "text", source: "whatsapp", text: texto, fromMe: !!meu, messageId: mid,
+        timestamp: ts(ultima - (msgs.length - 1 - k) * 3600000),
+      });
+    });
+  });
+
+  // ---- API no formato do Firebase que o Trilha usa ----
+  const db = { path: "" };
+  const juntar = (a, b) => (a ? a + "/" + b : b);
+  const collection = (pai, nome) => ({ tipo: "colecao", path: juntar(pai.path, nome) });
+  const doc = (col, id) => ({ tipo: "doc", path: juntar(col.path, id || novoId()), get id() { return this.path.split("/").pop(); } });
+  const where = (campo, op, valor) => ({ where: [campo, op, valor] });
+  const orderBy = (campo, dir) => ({ orderBy: [campo, dir || "asc"] });
+  const query = (ref, ...regras) => ({ ...ref, regras });
+  const ms = (v) => (v && v.toMillis ? v.toMillis() : v instanceof Date ? v.getTime() : v);
+  function listar(ref) {
+    const prof = ref.path.split("/").length + 1;
+    let lista = [];
+    docs.forEach((dados, p) => {
+      if (p.startsWith(ref.path + "/") && p.split("/").length === prof) lista.push({ id: p.split("/").pop(), dados });
+    });
+    (ref.regras || []).forEach((r) => {
+      if (r.where) lista = lista.filter((d) => d.dados[r.where[0]] === r.where[2]);
+      if (r.orderBy) {
+        const [c, dir] = r.orderBy, s = dir === "desc" ? -1 : 1;
+        lista.sort((a, b) => ((ms(a.dados[c]) || 0) > (ms(b.dados[c]) || 0) ? s : -s));
+      }
+    });
+    return { docs: lista.map((d) => ({ id: d.id, data: () => ({ ...d.dados }) })), size: lista.length, empty: !lista.length };
+  }
+  const instantaneo = (ref) => {
+    const d = docs.get(ref.path);
+    return { id: ref.path.split("/").pop(), exists: () => !!d, data: () => (d ? { ...d } : undefined) };
+  };
+  function onSnapshot(ref, ok) {
+    const enviar = () => ok(ref.tipo === "doc" ? instantaneo(ref) : listar(ref));
+    ouvintes.add(enviar);
+    setTimeout(enviar);
+    return () => ouvintes.delete(enviar);
+  }
+  const getDocs = async (ref) => listar(ref);
+  async function setDoc(ref, dados, opcoes) {
+    const antes = (opcoes && opcoes.merge && docs.get(ref.path)) || {};
+    docs.set(ref.path, { ...antes, ...limpar(dados) });
+    avisar();
+  }
+  async function updateDoc(ref, dados) {
+    docs.set(ref.path, { ...(docs.get(ref.path) || {}), ...limpar(dados) });
+    avisar();
+  }
+  const serverTimestamp = () => ({ __agora: true });
+
+  const usuario = { uid: CLIENTE, email: "demo@exemplo.com", getIdToken: async () => "demo" };
+  const auth = { currentUser: usuario };
+  const onAuthStateChanged = (_a, cb) => { setTimeout(() => cb(usuario)); return () => {}; };
+  const nada = async () => {};
+
+  // Funções na nuvem (WhatsApp, IA) não rodam na demonstração.
+  const fetchReal = window.fetch.bind(window);
+  window.fetch = (url, o) => String(url).includes("cloudfunctions.net")
+    ? Promise.resolve(new Response(JSON.stringify({ error: "Indisponível no modo demonstração." }), { status: 400, headers: { "Content-Type": "application/json" } }))
+    : fetchReal(url, o);
+
+  window.__wcrmFirebase = {
+    db, collection, doc, onSnapshot, query, where, orderBy, updateDoc, getDocs, setDoc, serverTimestamp,
+    auth, onAuthStateChanged, signInWithEmailAndPassword: nada, createUserWithEmailAndPassword: nada,
+    sendPasswordResetEmail: nada, signOut: nada,
+  };
+})();
+</script>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
   import {
@@ -979,6 +1120,7 @@
     appId: "1:1067457684713:web:17d9bb53f94ba932b9bc78"
   };
 
+  if (!window.__wcrmDemo) {
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
   const auth = getAuth(app);
@@ -988,6 +1130,7 @@
     auth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut,
   };
   window.dispatchEvent(new Event("wcrm-firebase-ready"));
+  }
 </script>
 
 <script type="text/babel">
@@ -3117,7 +3260,7 @@ function Dashboard({ fb, clientId, userEmail, onLogout }) {
           <span style={{ fontSize: "11px", color: "var(--muted)", display: "block", marginBottom: "4px" }}>
             {userEmail}
           </span>
-          <button className="logout-btn" onClick={onLogout}>Sair</button>
+          {window.__wcrmDemo ? <span className="logout-btn" style={{ cursor: "default" }}>Demonstração</span> : <button className="logout-btn" onClick={onLogout}>Sair</button>}
         </div>
       </div>
 
