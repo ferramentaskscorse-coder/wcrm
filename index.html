@@ -496,6 +496,18 @@
     align-items: center;
     gap: 10px;
   }
+  /* Celular: nome em cima; botão da IA e filtros embaixo, em grade, sem se sobrepor. */
+  @media (max-width: 760px) {
+    .conv-header { flex-wrap: wrap; padding: 12px 14px; gap: 10px; }
+    .conv-header-left { flex: 1 1 100%; }
+    .conv-header-left > div:last-child { min-width: 0; }
+    .conv-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 17px; }
+    .header-actions { flex: 1 1 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .header-actions > * { width: 100%; min-width: 0; box-sizing: border-box; }
+    .header-actions select { width: 100%; min-width: 0; height: 36px; font-size: 13px; padding-top: 0; padding-bottom: 0; }
+    .header-actions .ai-btn { grid-column: 1 / -1; padding: 9px 12px; font-size: 13px; }
+    .header-actions .close-btn { display: none; }
+  }
 
   .today { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 24px; }
   .today-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
